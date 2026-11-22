@@ -18,10 +18,10 @@ export const routes = createBrowserRouter([
         },
       },
       {
-        path: RouteUrl[RouteId.about],
+        path: RouteUrl[RouteId.todo],
         lazy: async () => {
-          const { AboutPage } = await import('../../pages/About');
-          return { Component: AboutPage };
+          const { TodoPage } = await import('../../pages/Todo');
+          return { Component: TodoPage };
         },
       },
       {

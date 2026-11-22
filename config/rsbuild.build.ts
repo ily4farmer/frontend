@@ -4,6 +4,11 @@ import CompressionPlugin from 'compression-webpack-plugin';
 
 // Docs: https://rsbuild.rs/config/
 export default defineConfig({
+  source: {
+    define: {
+      'process.env.BACKEND_DOMAIN': JSON.stringify(process.env.BACKEND_DOMAIN),
+    },
+  },
   mode: 'production',
   targer: 'web',
   appName: 'frontend',
