@@ -1,11 +1,11 @@
-import { defineConfig, rspack } from '@rsbuild/core';
+import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
-// Docs: https://rsbuild.rs/config/
 export default defineConfig({
   mode: 'development',
   targer: 'web',
   server: {
+    host: '127.0.0.1',
     port: 3000,
     open: true,
   },

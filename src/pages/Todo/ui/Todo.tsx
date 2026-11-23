@@ -1,7 +1,6 @@
 import { Flex } from 'antd';
 import { useTodoGetListTodo } from '../api/todo.query';
 import { CreateTodoForm } from './CreateTodoForm';
-import { SearchTodoInput } from './SearchTodoInput';
 import { TodoTableList } from './TodoTableList/TodoTableList';
 
 export const TodoPage = () => {
@@ -15,7 +14,7 @@ export const TodoPage = () => {
   return (
     <Flex vertical justify="center" gap="medium" align="center">
       <CreateTodoForm />
-      <SearchTodoInput />
+      {/* <SearchTodoInput /> */}
       <TodoTableList data={data?.items || []} />
     </Flex>
   );

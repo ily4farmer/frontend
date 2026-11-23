@@ -1,11 +1,9 @@
 export class ConfigurationUiService {
   private static environment = () => {
-    const BACKEND_DOMAIN = 'http://localhost:4000';
-    // const FRONTEND_PORT = process.env.FRONTEND_PORT || '3000';
+    const BACKEND_DOMAIN = '/api';
 
     return {
       BACKEND_DOMAIN,
-      // FRONTEND_PORT,
     };
   };
 

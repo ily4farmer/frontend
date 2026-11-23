@@ -3,6 +3,9 @@
 *.local
 *.log*
 
+.env
+.env*
+
 # Dist
 node_modules
 dist/
