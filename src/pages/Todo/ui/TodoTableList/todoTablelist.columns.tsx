@@ -1,6 +1,6 @@
 import { DeleteFilled, SyncOutlined } from '@ant-design/icons';
 import { Button, Flex, type TableProps, Tag, Typography } from 'antd';
-import type { Todo, TodoStatuskeys } from '../../model/todo.model';
+import type { TodoStatuskeys } from '../../model/todo.model';
 
 export type DataType = {
   key: string;
