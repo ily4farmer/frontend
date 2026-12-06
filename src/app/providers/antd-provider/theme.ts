@@ -15,7 +15,7 @@ const colors = {
   borderSoft: '#E2E8F0',
 } as const;
 
-export const appStyles: ThemeConfig = {
+export const theme: ThemeConfig = {
   token: {
     colorPrimary: colors.primary,
     colorPrimaryBg: colors.primarySoft,

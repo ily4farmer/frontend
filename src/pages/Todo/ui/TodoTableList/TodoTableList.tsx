@@ -1,46 +1,53 @@
-import { notification, Table } from 'antd';
-import { useTodoDeleteItemById } from '../../api/todo.mutation';
-import type { TodoGetLisItemsResponse } from '../../model/todo.types';
-import { columns, type DataType } from './todoTablelist.columns';
+import { Alert, App, Button, Table } from 'antd';
+import type { Todo } from '../../model/todo.model';
+import { useTodoListViewModel } from '../../model/useTodoListViewModel';
+import { getTodoColumns } from './todoTablelist.columns';
 
-type TodoTableListProps = {
-  data: TodoGetLisItemsResponse['items'];
-};
-
-export const TodoTableList = ({ data }: TodoTableListProps) => {
-  const [api, contextHolder] = notification.useNotification();
-
-  const { mutate } = useTodoDeleteItemById();
-
-  const handleDelete = async (key: string) => {
-    mutate(
-      { id: Number(key) },
-      {
-        onSuccess: () => {
-          api.success({
-            title: 'Задача успешно удалена',
-            placement: 'topRight',
-          });
-        },
-
-        onError: () => {
-          api.error({
-            title: 'Не удалось удалить задачу',
-            placement: 'topRight',
-          });
-        },
-      },
-    );
-  };
-
-  const dataTable = data.map(({ id, title, status }) => ({ key: String(id), status, title }));
-
-  const tableColumns = columns({ onDelete: handleDelete });
+export const TodoTableList = () => {
+  const { notification } = App.useApp();
+  const { list, isError, isFetching, changePage, retry, deleteTodo } = useTodoListViewModel({
+    onDeleted: () => {
+      notification.success({ title: 'Задача успешно удалена', placement: 'topRight' });
+    },
+    onDeleteError: () => {
+      notification.error({ title: 'Не удалось удалить задачу', placement: 'topRight' });
+    },
+  });
 
   return (
     <>
-      {contextHolder}
-      <Table<DataType> columns={tableColumns} dataSource={dataTable || []} />
+      {isError && (
+        <Alert
+          type="error"
+          title="Не удалось загрузить задачи"
+          showIcon
+          action={
+            <Button size="small" loading={isFetching} onClick={retry}>
+              Повторить
+            </Button>
+          }
+        />
+      )}
+      {list && (
+        <Table<Todo>
+          columns={getTodoColumns({
+            onDelete: deleteTodo,
+            deleteDisabled: list.deleteDisabled,
+            pendingDeleteId: list.pendingDeleteId,
+          })}
+          dataSource={list.items}
+          rowKey="id"
+          loading={list.loading}
+          pagination={{
+            current: list.page,
+            pageSize: list.pageSize,
+            total: list.total,
+            onChange: changePage,
+            showSizeChanger: false,
+          }}
+          locale={{ emptyText: list.loading ? null : 'Задач пока нет' }}
+        />
+      )}
     </>
   );
 };

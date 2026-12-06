@@ -14,10 +14,13 @@
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
 
     /* type checking */
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "config/**/*.ts"]
+  "include": ["src", "rsbuild.config.ts"]
 }

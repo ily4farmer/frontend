@@ -1,5 +1,6 @@
 import { Result } from 'antd';
 import { Link } from 'react-router';
+import { RouteUrl } from '@/shared/routes';
 
 export function NotFoundPage() {
   return (
@@ -7,7 +8,7 @@ export function NotFoundPage() {
       status="404"
       title="404"
       subTitle="Страница не найдена"
-      extra={<Link to="/">Вернуться на главную</Link>}
+      extra={<Link to={RouteUrl.main}>Вернуться на главную</Link>}
     />
   );
 }

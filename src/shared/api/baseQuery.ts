@@ -12,9 +12,9 @@ const api = axios.create({
   },
 });
 
-export const baseQuery = async <T>(baseURL: string, { method = 'GET', body }: Options) => {
+export const baseQuery = async <T>(url: string, { method = 'GET', body }: Options = {}) => {
   const response = await api.request<T>({
-    url: baseURL,
+    url,
     method,
     data: body,
   });

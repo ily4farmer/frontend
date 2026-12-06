@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { type RouteIdKeys, RouteUrl } from '../../../shared/consts';
+import { type RouteIdKeys, RouteUrl } from '@/shared/routes';
 import { navigationLabel } from '../constants';
 import { useMainStore } from '../model';
 import styles from './Main.module.css';

@@ -1,1 +1,1 @@
-export * from './baseQuery';
+export { baseQuery } from './baseQuery';
