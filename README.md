@@ -1,4 +1,4 @@
-# Rsbuild project
+# Avito Frontend
 
 ## Setup
 
@@ -10,11 +10,16 @@ pnpm install
 
 ## Get started
 
-Start the dev server, and the app will be available at [http://localhost:3000](http://localhost:3000).
+Start the dev server at [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
 ```bash
 pnpm run dev
 ```
+
+Run the Todo backend on `http://127.0.0.1:4000` to load and change tasks. The dev
+and preview servers forward `/api/todo/...` to `/todo/...` on the backend. Set
+`BACKEND_DOMAIN` in `.env.local` if the backend runs on a different origin. Set
+`FRONTEND_PORT` to change the default frontend port.
 
 Build the app for production:
 
@@ -27,6 +32,20 @@ Preview the production build locally:
 ```bash
 pnpm run preview
 ```
+
+In production, the reverse proxy must forward `/api/` requests to the backend
+and strip the `/api` prefix. Browser requests use relative URLs.
+
+## Code checks
+
+Run Biome and TypeScript checks with `pnpm run check`. Use `pnpm run lint:fix`
+to apply Biome fixes.
+
+## Project structure
+
+- `src/app` wires up routes, providers, and global styles.
+- `src/pages` groups code by page. Import each page through its own `index.ts`.
+- `src/shared` contains the HTTP client, route paths, configuration, and reusable UI.
 
 ## Learn more
 

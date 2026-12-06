@@ -1,31 +1,31 @@
-import { useQuery } from '@tanstack/react-query';
-import { baseQuery } from '../../../shared/api';
-import { StandService } from '../../../shared/lib/services/StandService';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { baseQuery } from '@/shared/api';
+import { API_PREFIX } from '@/shared/config';
+import { todoQueryKeys } from './todo.keys';
 import type {
-  TodoGetItemByTitleRequest,
-  TodoGetItemByTitleResponse,
-  TodoGetLisItemsResponse,
+  TodoGetItemsByTitleRequest,
+  TodoGetItemsByTitleResponse,
   TodoGetListItemsRequest,
-} from '../model/todo.types';
+  TodoGetListItemsResponse,
+} from './todo-api.types';
 
-export const useTodoGetItemByTitle = ({ title }: TodoGetItemByTitleRequest) => {
+export const useTodoGetItemsByTitle = ({ title }: TodoGetItemsByTitleRequest) => {
   return useQuery({
-    queryKey: ['todoItemByTitle'],
+    queryKey: todoQueryKeys.byTitle(title),
     queryFn: () =>
-      baseQuery<TodoGetItemByTitleResponse>(`${StandService.getApiPrefix()}/todo/${title}`, {
-        method: 'GET',
-      }),
-    refetchOnMount: false,
+      baseQuery<TodoGetItemsByTitleResponse>(`${API_PREFIX}/todo/${encodeURIComponent(title)}`),
+    enabled: title.trim().length > 0,
   });
 };
 
-export const useTodoGetListTodo = (data: TodoGetListItemsRequest) => {
+export const useTodoGetList = (params: TodoGetListItemsRequest) => {
   return useQuery({
-    queryKey: ['todoListItems', data],
+    queryKey: todoQueryKeys.list(params),
     queryFn: () =>
-      baseQuery<TodoGetLisItemsResponse>(`${StandService.getApiPrefix()}/todo/all-todos`, {
+      baseQuery<TodoGetListItemsResponse>(`${API_PREFIX}/todo/all-todos`, {
         method: 'POST',
-        body: data,
+        body: params,
       }),
+    placeholderData: keepPreviousData,
   });
 };

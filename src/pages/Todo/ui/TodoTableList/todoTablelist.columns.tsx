@@ -1,21 +1,22 @@
-import { DeleteFilled, SyncOutlined } from '@ant-design/icons';
-import { Button, Flex, type TableProps, Tag, Typography } from 'antd';
-import type { TodoStatuskeys } from '../../model/todo.model';
-
-export type DataType = {
-  key: string;
-  title: string;
-  status: TodoStatuskeys;
-};
+import { DeleteFilled } from '@ant-design/icons';
+import { Button, type TableProps, Tag, Typography } from 'antd';
+import { type Todo, TodoStatus } from '../../model/todo.model';
+import { todoStatusLabels } from '../todo-status';
 
 type ColumnsProps = {
-  onDelete: (key: string) => void;
+  onDelete: (id: Todo['id']) => void;
+  deleteDisabled: boolean;
+  pendingDeleteId?: Todo['id'];
 };
 
-export const columns = ({ onDelete }: ColumnsProps): TableProps<DataType>['columns'] => {
+export const getTodoColumns = ({
+  onDelete,
+  deleteDisabled,
+  pendingDeleteId,
+}: ColumnsProps): TableProps<Todo>['columns'] => {
   return [
     {
-      title: 'Нзавание',
+      title: 'Название',
       dataIndex: 'title',
       key: 'title',
       render: text => <Typography.Text>{text}</Typography.Text>,
@@ -24,24 +25,24 @@ export const columns = ({ onDelete }: ColumnsProps): TableProps<DataType>['colum
       title: 'Статус',
       key: 'status',
       dataIndex: 'status',
-      render: () => (
-        <Flex gap="small" align="center" wrap>
-          <Tag color={'processing'} icon={<SyncOutlined spin />} variant={'filled'}>
-            В Процессе
-          </Tag>
-        </Flex>
+      render: (_, { status }) => (
+        <Tag color={status === TodoStatus.done ? 'success' : 'processing'} variant="filled">
+          {todoStatusLabels[status]}
+        </Tag>
       ),
     },
     {
-      title: 'Action',
+      title: 'Действия',
       key: 'action',
-      render: (__, record) => (
+      render: (_, record) => (
         <Button
           type="text"
           danger
+          loading={record.id === pendingDeleteId}
+          disabled={deleteDisabled}
           icon={<DeleteFilled />}
           aria-label={`Удалить задачу ${record.title}`}
-          onClick={() => onDelete(String(record.key))}
+          onClick={() => onDelete(record.id)}
         />
       ),
     },

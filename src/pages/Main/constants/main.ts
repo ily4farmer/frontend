@@ -1,4 +1,4 @@
-import { RouteId } from '../../../shared/consts';
+import { RouteId } from '@/shared/routes';
 
 export const navigationLabel: Record<string, string> = {
   [RouteId.todo]: 'Страница Todo',

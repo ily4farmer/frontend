@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { baseQuery } from '../../../shared/api';
+import { baseQuery } from '@/shared/api';
 import type {
   MainGetListPostRequest,
   MainGetListPostResponse,
@@ -9,7 +9,7 @@ import type {
 
 export const useMainGetListPost = ({ limit, page }: MainGetListPostRequest) => {
   return useQuery({
-    queryKey: ['mainListPost'],
+    queryKey: ['mainListPost', { limit, page }],
     queryFn: () =>
       baseQuery<MainGetListPostResponse>(
         `https://jsonplaceholder.typicode.com/posts?_page=${page}&_limit=${limit}`,
@@ -23,7 +23,7 @@ export const useMainGetListPost = ({ limit, page }: MainGetListPostRequest) => {
 
 export const useMainGetPostById = ({ id }: MainGetPostByIdRequest) => {
   return useQuery({
-    queryKey: ['mainPost'],
+    queryKey: ['mainPost', id],
     queryFn: () =>
       baseQuery<MainGetPostByIdResponse>(`https://jsonplaceholder.typicode.com/posts/${id}`, {
         method: 'GET',
