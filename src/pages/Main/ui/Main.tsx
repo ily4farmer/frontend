@@ -20,6 +20,7 @@ export const MainPage = () => {
             {navigationLabel[el]}
           </Link>
         ))}
+        <Link to="/auth">Авторизация</Link>
       </div>
     </div>
   );
