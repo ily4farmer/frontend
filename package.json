@@ -30,6 +30,7 @@
     "@biomejs/biome": "2.5.15",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@module-federation/rsbuild-plugin": "^2.9.7",
     "@react-router/dev": "8.5.1",
     "@rsbuild/core": "^2.3.2",
     "@rsbuild/plugin-react": "^2.1.1",

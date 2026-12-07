@@ -1,5 +1,7 @@
+import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
+import { hostFederation } from './module-federation.config';
 
 export default defineConfig({
   source: {
@@ -24,5 +26,5 @@ export default defineConfig({
     js: 'source-map',
     css: true,
   },
-  plugins: [pluginReact()],
+  plugins: [pluginReact(), hostFederation('production')],
 });
