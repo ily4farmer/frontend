@@ -36,6 +36,20 @@ pnpm run preview
 In production, the reverse proxy must forward `/api/` requests to the backend
 and strip the `/api` prefix. Browser requests use relative URLs.
 
+## Micro-frontends
+
+Start `frontend-auth` on port 3002 and open `/auth` on the host. For local
+development, Rsbuild serves `config/runtime/mf-remotes.json` at
+`/mf-remotes.json`. Changes take effect on the next full page load.
+
+In production, serve `/mf-remotes.json` from the host origin with
+`Cache-Control: no-store`. Keep the registry separate from the host build and
+publish each remote's complete build under `/_remotes/<name>/` before updating
+its registry entry. Use a same-origin manifest URL in `entry`, such as
+`/_remotes/auth/mf-manifest.json`. Set `mountPath` to an available top-level
+path and `expose` to the exposed module name without `./`. The module must
+export a React component that renders inside the host router.
+
 ## Code checks
 
 Run Biome and TypeScript checks with `pnpm run check`. Use `pnpm run lint:fix`

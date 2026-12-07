@@ -12,6 +12,7 @@ export default defineConfig({
     port: Number(process.env.FRONTEND_PORT || 3000),
     open: true,
     cors: { origin: '*' },
+    publicDir: [{ name: 'public' }, { name: 'config/runtime', copyOnBuild: false }],
   },
   sourceMap: {
     js: 'cheap-module-source-map',
@@ -23,5 +24,5 @@ export default defineConfig({
       pathRewrite: { [`^${API_PREFIX}(?=/|\\?|$)`]: '' },
     },
   },
-  plugins: [pluginReact(), hostFederation('development')],
+  plugins: [pluginReact(), hostFederation()],
 });
