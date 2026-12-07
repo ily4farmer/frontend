@@ -1,0 +1,6 @@
+{
+  "feed": {
+    "development": "http://127.0.0.1:3001/mf-manifest.json",
+    "production": "/_remotes/feed/mf-manifest.json"
+  }
+}

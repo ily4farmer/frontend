@@ -7,8 +7,6 @@
     "skipLibCheck": true,
     "types": ["@rsbuild/core/types", "node"],
     "useDefineForClassFields": true,
-
-    /* modules */
     "moduleDetection": "force",
     "moduleResolution": "bundler",
     "verbatimModuleSyntax": true,
@@ -17,8 +15,6 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-
-    /* type checking */
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
