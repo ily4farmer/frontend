@@ -1,8 +1,0 @@
-[
-  {
-    "name": "auth",
-    "entry": "http://127.0.0.1:3002/mf-manifest.json",
-    "mountPath": "/auth",
-    "expose": "Routes"
-  }
-]

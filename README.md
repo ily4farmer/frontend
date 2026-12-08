@@ -1,69 +1,141 @@
 # Avito Frontend
 
-## Setup
+## Local development
 
-Install the dependencies:
-
-```bash
-pnpm install
-```
-
-## Get started
-
-Start the dev server at [http://127.0.0.1:3000](http://127.0.0.1:3000).
+Run these commands in `frontend` and start `frontend-auth` separately.
 
 ```bash
-pnpm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Run the Todo backend on `http://127.0.0.1:4000` to load and change tasks. The dev
-and preview servers forward `/api/todo/...` to `/todo/...` on the backend. Set
-`BACKEND_DOMAIN` in `.env.local` if the backend runs on a different origin. Set
-`FRONTEND_PORT` to change the default frontend port.
+Set `PUBLIC_AUTH_REMOTE_URL` in `.env.local` using [the example](.env.example).
+The host runs at `http://localhost:3000` and Auth runs at
+`http://127.0.0.1:3002` by default. Open `/auth` on the host.
 
-Build the app for production:
+Dev and preview forward `/api/*` to `BACKEND_DOMAIN` (defaults to
+`http://127.0.0.1:4000`) and strip the `/api` prefix. Run the Todo backend
+to load and change tasks. Set `FRONTEND_PORT` to change the listening port.
 
 ```bash
-pnpm run build
+pnpm build
+pnpm preview
 ```
-
-Preview the production build locally:
-
-```bash
-pnpm run preview
-```
-
-In production, the reverse proxy must forward `/api/` requests to the backend
-and strip the `/api` prefix. Browser requests use relative URLs.
 
 ## Micro-frontends
 
-Start `frontend-auth` on port 3002 and open `/auth` on the host. For local
-development, Rsbuild serves `config/runtime/mf-remotes.json` at
-`/mf-remotes.json`. Changes take effect on the next full page load.
+Each application exports its React `App` as a default export through `src/exposes`.
+The parent loads `remoteEntry.js` using `FederatedComponent` and renders the
+remote component in the existing React tree. Only the standalone bootstrap
+creates a React root. There is no separate mount/update/unmount protocol.
 
-In production, serve `/mf-remotes.json` from the host origin with
-`Cache-Control: no-store`. Keep the registry separate from the host build and
-publish each remote's complete build under `/_remotes/<name>/` before updating
-its registry entry. Use a same-origin manifest URL in `entry`, such as
-`/_remotes/auth/mf-manifest.json`. Set `mountPath` to an available top-level
-path and `expose` to the exposed module name without `./`. The module must
-export a React component that renders inside the host router.
+Each app owns `AppRoutes` and `CustomRouter`. A top-level standalone app creates
+one browser history via `AppHistoryService.getHistory()` from the `history`
+package. A routed remote receives that same instance and its full `baseURL`
+through props. The history notifies all router subscribers on push, replace and
+browser Back/Forward. The parent matches a route such as `auth/*`; the child
+matches its own routes relative to its basename. Do not create another history
+inside a routed remote. When nesting remotes, extend the parent's baseURL and
+pass the same history instance again.
+
+React and React DOM are shared as compatible singletons. **React Router must
+not be shared**: each build needs its own context so its `Router` can be rendered
+inside another app's React tree. Consequently this integration uses declarative
+`Routes`/`Route`, not Data Router loaders/actions. It is React-specific; a future
+Vue integration would require a separate rendering adapter. The low-level
+module loader itself is framework-neutral.
+
+### Connect a remote
+
+Use a trusted browser-accessible URL from public ENV. For example, in the host:
+
+```dotenv
+PUBLIC_AUTH_REMOTE_URL=http://127.0.0.1:3002/remoteEntry.js
+```
+
+```tsx
+<Route
+  path="auth/*"
+  element={
+    <FederatedComponent
+      remoteUrl={AUTH_REMOTE_URL}
+      scope="auth"
+      module="./AuthApp"
+      props={{ baseURL: joinBaseURL(baseURL, 'auth'), history }}
+    />
+  }
+/>
+```
+
+`baseURL` and `history` belong to the parent App, not to the loader.
+For a non-routed React component, no navigation props are required.
+Use a unique container name in the remote's Module Federation configuration,
+`filename: 'remoteEntry.js'`, and expose its App file. For example:
+
+```ts
+// src/exposes/AuthApp.ts
+import { App } from '../app/App';
+
+export default App;
+```
+
+The main `frontend` can also be exposed as `host` → `./FrontendApp`.
+`frontend-auth` exposes `auth` → `./AuthApp`. Its optional `onSuccess` prop is
+reserved for future server-backed authentication; guards are not activated yet.
+
+### Deployment
+
+Publish the complete remote build, including `remoteEntry.js`, chunks, CSS and
+fonts. Serve the entry as JavaScript (not SPA fallback HTML) and revalidate it
+on deployments; keep referenced hashed chunks available during rollout. Configure
+SPA fallback for document routes. Use a same-origin or HTTPS remote URL when the
+host uses HTTPS. Both Docker images use port 3000 internally; publish separate
+addresses or reverse-proxy paths. Pass the public Auth URL to the host build as
+`--build-arg PUBLIC_AUTH_REMOTE_URL=…`. No server-side code changes are required
+for this client refactor; actual reverse-proxy paths must be configured separately.
+
+### Loader behavior
+
+The loader uses the low-level container `init/get` API and caches script,
+container initialization and module promises. A script URL is reserved for its
+configured scope. A wrong scope after script execution requires fixing the
+configuration and reloading the document. Network failures can be retried.
+`FederatedComponent` handles loading, errors, Suspense and default-export rendering.
+The current public contract expects a function or class React component.
 
 ## Code checks
 
-Run Biome and TypeScript checks with `pnpm run check`. Use `pnpm run lint:fix`
-to apply Biome fixes.
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+```
+
+`pnpm lint` checks Biome without changing files.
+
+With both apps running, set `CHROME_PATH` to a Chromium executable and run
+the browser checks from this repository. By default they use ports 3000 and
+3002. Set `FEDERATION_HOST_ORIGIN` and `FEDERATION_AUTH_ORIGIN` for other
+origins.
+
+```bash
+node --experimental-strip-types --test tests/federation/unit.mjs tests/federation/navigation.mjs
+node tests/federation/integration.mjs
+node tests/federation/scenarios.mjs
+```
+
+With only the host running, run `node tests/federation/integration.mjs --without-auth`
+to check the unavailable-remote path. The scenarios runner builds and cleans up its own fixtures. It uses the running host as a nested remote and checks the shared browser history.
 
 ## Project structure
 
-- `src/app` wires up routes, providers, and global styles.
-- `src/pages` groups code by page. Import each page through its own `index.ts`.
-- `src/shared` contains the HTTP client, route paths, configuration, and reusable UI.
+- `src/app` contains routes, route guards, providers, and app styles.
+- `src/components/FederatedComponent` loads and renders remote Apps.
+- `src/exposes` contains the public federation entry point.
+- `src/pages` contains application pages.
+- `src/shared` contains the HTTP client, routes, configuration, and reusable UI.
 
 ## Learn more
 
-To learn more about Rsbuild, check out the following resources:
-
-- [Rsbuild documentation](https://rsbuild.rs) - explore Rsbuild features and APIs.
-- [Rsbuild GitHub repository](https://github.com/web-infra-dev/rsbuild) - your feedback and contributions are welcome!
+- [Rsbuild documentation](https://rsbuild.rs)
+- [Rsbuild GitHub repository](https://github.com/web-infra-dev/rsbuild)

@@ -9,6 +9,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+ARG PUBLIC_AUTH_REMOTE_URL
 RUN pnpm build
 
 # Запускаем production frontend

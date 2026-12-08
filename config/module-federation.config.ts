@@ -1,43 +1,24 @@
-import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import packageJson from '../package.json' with { type: 'json' };
 
-export function hostFederation() {
-  return pluginModuleFederation({
+const singleton = (requiredVersion: string) => ({
+  singleton: true,
+  strictVersion: true,
+  requiredVersion,
+});
+
+const { react, 'react-dom': reactDom } = packageJson.dependencies;
+
+export const moduleFederation = {
+  options: {
     name: 'host',
-    shared: {
-      react: {
-        singleton: true,
-        requiredVersion: packageJson.dependencies.react,
-        strictVersion: true,
-      },
-      'react-dom': {
-        singleton: true,
-        requiredVersion: packageJson.dependencies['react-dom'],
-        strictVersion: true,
-      },
-      'react-router': {
-        singleton: true,
-        requiredVersion: packageJson.dependencies['react-router'],
-        strictVersion: true,
-      },
-      antd: {
-        singleton: true,
-        requiredVersion: packageJson.dependencies.antd,
-        strictVersion: true,
-      },
-      '@ant-design/icons': {
-        singleton: true,
-        requiredVersion: packageJson.dependencies['@ant-design/icons'],
-        strictVersion: true,
-      },
-      '@fontsource-variable/inter': {
-        singleton: true,
-        requiredVersion: packageJson.dependencies['@fontsource-variable/inter'],
-        strictVersion: true,
-      },
+    filename: 'remoteEntry.js',
+    library: { type: 'var', name: 'host' },
+    exposes: {
+      './FrontendApp': './src/exposes/FrontendApp.ts',
     },
-    shareStrategy: 'loaded-first',
-    manifest: true,
-    dts: false,
-  });
-}
+    shared: {
+      react: singleton(react),
+      'react-dom': singleton(reactDom),
+    },
+  },
+};
