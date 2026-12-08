@@ -1,20 +1,8 @@
-import { lazy, Suspense } from 'react';
+import './app/App/styles/styles.css';
 import { createRoot } from 'react-dom/client';
-
-const App = lazy(() =>
-  import('./app/App').then(module => ({
-    default: module.App,
-  })),
-);
+import { App } from './app/App';
 
 const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Не найден элемент #root');
 
-if (!rootElement) {
-  throw new Error('Не найден элемент #root');
-}
-
-createRoot(rootElement).render(
-  <Suspense fallback={'loading...'}>
-    <App />
-  </Suspense>,
-);
+createRoot(rootElement).render(<App />);

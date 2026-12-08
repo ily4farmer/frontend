@@ -16,11 +16,11 @@ export const MainPage = () => {
       </div>
       <div className={styles.mainLinkList}>
         {Object.keys(navigationLabel).map(el => (
-          <Link to={RouteUrl[el as RouteIdKeys]} key={el}>
+          <Link to={RouteUrl[el as RouteIdKeys].slice(1)} key={el}>
             {navigationLabel[el]}
           </Link>
         ))}
-        <Link to="/auth">Авторизация</Link>
+        <Link to="auth">Авторизация</Link>
       </div>
     </div>
   );
