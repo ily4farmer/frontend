@@ -1,4 +1,3 @@
-# Собираем React
 FROM node:24-alpine AS builder
 
 WORKDIR /app
@@ -9,20 +8,17 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+
 ARG PUBLIC_AUTH_REMOTE_URL
+
 RUN pnpm build
 
-# Запускаем production frontend
-FROM node:24-alpine
+# Production
+FROM nginx:stable-alpine
 
-WORKDIR /app
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
 
-RUN npm install -g serve@14.2.5
+EXPOSE 80
 
-COPY --from=builder /app/dist ./dist
-
-USER node
-
-EXPOSE 3000
-
-CMD ["serve", "-s", "dist", "-l", "tcp://0.0.0.0:3000", "--no-port-switching"]
+CMD ["nginx", "-g", "daemon off;"]
